@@ -304,8 +304,16 @@ function paint(axes,s,fx,fy,ox,oy){
         od[i*4]=od[i*4]*1.35+18;od[i*4+1]=od[i*4+1]*1.35+18;od[i*4+2]=od[i*4+2]*1.35+14;
       }
       sctx.putImageData(only,0,0);
-      x.globalCompositeOperation='copy';x.drawImage(masks[k-1],0,0);
-      x.globalCompositeOperation='source-in';x.imageSmoothingEnabled=false;x.drawImage(small,0,0,cv.width,cv.height);
+      // Rebuild the letter mask explicitly. Avoid 'copy' compositing,
+      // which can clear or composite canvas pixels inconsistently on
+      // some mobile Safari / Android browser implementations.
+      x.globalCompositeOperation='source-over';
+      x.clearRect(0,0,layer.width,layer.height);
+      x.drawImage(masks[k-1],0,0);
+      x.globalCompositeOperation='source-in';
+      x.imageSmoothingEnabled=false;
+      x.drawImage(small,0,0,cv.width,cv.height);
+      x.globalCompositeOperation='source-over';
       g.drawImage(layer,0,0);
     }
   }else{                                          // zoomed in: draw only the letters on screen, sharply
